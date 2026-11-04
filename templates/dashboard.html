@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Dashboard | CodeLens</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><rect width='1' height='1' fill='transparent'/></svg>">
+  <meta name="color-scheme" content="light">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       1. PALETTE
+       Brume (aqua) · Menthe (mint) · Limonade (yellow) · Verveine (leaf)
+       + lime and deep teal from the brand
+    ========================================================= */
+    :root {
+      --brume:  #C2F2E4;
+      --menthe: #35C8B4;
+      --limon:  #EDF7BE;
+      --verv:   #A4CF4A;
+      --lime:   #D6FB00;
+      --deep:   #00545F;
+
+      --brume-l: #E4F9F3;     /* light tints for card backgrounds */
+      --limon-l: #F6FBD8;
+      --verv-l:  #E9F4CF;
+
+      --ink:    #06262B;
+      --mut:    #4C6A6E;
+      --line:   #E1EDE8;
+
+      --side:   262px;
+
+      --disp:   'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --serif:  'Instrument Serif', Georgia, serif;
+      --mono:   'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+      color-scheme: light;
+    }
+
+
+    /* =========================================================
+       2. BASE
+    ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font: 400 16px/1.55 var(--disp);
+      color: var(--ink);
+      background:
+        radial-gradient(620px 420px at 0% 0%, rgba(194, 242, 228, .55), transparent 70%),
+        radial-gradient(620px 420px at 100% 0%, rgba(237, 247, 190, .8), transparent 70%),
+        #fff;
+      background-attachment: fixed;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+
+    :focus-visible { outline: 2px solid var(--deep); outline-offset: 3px; border-radius: 10px; }
+
+    em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -.01em;
+    }
+
+    svg.ic {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform .2s;
+    }
+
+
+    /* =========================================================
+       3. TOP BAR  (hamburger + logo)
+    ========================================================= */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: calc(env(safe-area-inset-top, 0px) + 14px) clamp(18px, 4vw, 48px) 12px;
+      background: rgba(255, 255, 255, .78);
+      backdrop-filter: blur(14px);
+      border-bottom: 1.5px solid var(--line);
+    }
+
+    .burger {
+      width: 44px;
+      height: 44px;
+      flex: none;
+      display: grid;
+      place-content: center;
+      gap: 5px;
+      padding: 0;
+      border: 1.5px solid #9FE3D2;
+      border-radius: 14px;
+      background: var(--brume);
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .burger:hover { background: var(--limon); border-color: var(--verv); }
+
+    .burger span { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--deep); }
+    .burger span:nth-child(2) { width: 12px; }
+
+    .logo {
+      display: block;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -.03em;
+      color: #0A3B2A;
+      white-space: nowrap;
+    }
+
+    .logo i {
+      display: inline-block;
+      font: 700 17px var(--mono);
+      font-style: normal;
+      color: #3DCB4E;
+      margin: 0 1px;
+    }
+
+
+    /* =========================================================
+       4. SIDEBAR  (slides in from the hamburger)
+    ========================================================= */
+    .side {
+      position: fixed;
+      z-index: 40;
+      top: calc(env(safe-area-inset-top, 0px) + 14px);
+      bottom: calc(env(safe-area-inset-bottom, 0px) + 14px);
+      left: 14px;
+      width: var(--side);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 14px 16px;
+      overflow: hidden;
+      border-radius: 28px;
+      color: #3E5E62;
+      background: #fff;
+      border: 1.5px solid #B5EADB;
+      box-shadow: 0 30px 70px -22px rgba(0, 84, 95, .45);
+      transform: translateX(calc(-100% - 30px));
+      visibility: hidden;
+      transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s .35s;
+    }
+
+    body.open .side {
+      transform: none;
+      visibility: visible;
+      transition: transform .35s cubic-bezier(.2, .8, .2, 1), visibility 0s;
+    }
+
+    .scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(6, 38, 43, .28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .3s;
+    }
+
+    body.open .scrim { opacity: 1; pointer-events: auto; }
+
+    .side-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px 0 12px;
+      margin-bottom: 26px;
+    }
+
+    .x {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, .8);
+      color: var(--deep);
+      cursor: pointer;
+      transition: background .2s;
+    }
+
+    .x:hover { background: var(--limon); }
+
+    .nav { display: grid; gap: 5px; }
+
+    .nav a,
+    .out {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      padding: 12px 15px;
+      border-radius: 999px;
+      color: inherit;
+      font-size: 15.5px;
+      font-weight: 500;
+      transition: background .2s, color .2s;
+    }
+
+    .nav a:hover { background: var(--limon-l); color: var(--deep); }
+    .nav a:hover svg.ic { transform: translateX(2px); }
+
+    .nav a.on {
+      background: var(--brume);
+      color: var(--deep);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1.5px #9FE3D2;
+    }
+
+    .nav a.on svg.ic { stroke: var(--deep); }
+
+    .spacer  { flex: 1; }
+    .divider { height: 1px; margin: 0 8px 12px; background: var(--line); }
+    .out:hover { background: #FFF1EE; color: #A8321B; }
+
+
+    /* =========================================================
+       5. MAIN  (full width)
+    ========================================================= */
+    .main {
+      position: relative;
+      overflow: hidden;
+      padding: clamp(24px, 4.5vh, 44px) clamp(18px, 4vw, 48px) 72px;
+    }
+
+    .wrap { max-width: 1240px; margin: 0 auto; }
+
+    .wrap > * {
+      animation: up .7s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: calc(var(--i) * .08s);
+    }
+
+    @keyframes up {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .hello { margin-bottom: clamp(18px, 3vh, 26px); }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(32px, 4vw, 48px);
+      line-height: 1.02;
+      letter-spacing: -.05em;
+      font-weight: 600;
+    }
+
+    h1 em {
+      font-size: 1.08em;
+      color: var(--deep);
+      padding: 0 .08em;
+      background: linear-gradient(transparent 62%, rgba(53, 200, 180, .38) 62%, rgba(53, 200, 180, .38) 92%, transparent 92%);
+    }
+
+    .spk {
+      display: inline-block;
+      width: .5em;
+      height: .5em;
+      margin-left: .15em;
+      vertical-align: .55em;
+      animation: tw 3s ease-in-out infinite;
+    }
+
+    @keyframes tw {
+      0%, 100% { transform: scale(.7) rotate(0);       opacity: .7; }
+      50%      { transform: scale(1.15) rotate(20deg); opacity: 1; }
+    }
+
+    .sub { margin: 0; font-size: 17.5px; color: var(--mut); }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--mut);
+    }
+
+    section.blk { margin-top: clamp(24px, 4vh, 36px); }
+
+
+    /* =========================================================
+       6. ANALYSIS CARD  (aqua, compact)
+    ========================================================= */
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      align-items: center;
+      gap: 20px;
+      padding: clamp(20px, 2.6vw, 30px) clamp(22px, 3.2vw, 40px);
+      overflow: hidden;
+      border: 1.5px solid #A9E5D3;
+      border-radius: 26px;
+      background:
+        radial-gradient(rgba(0, 84, 95, .08) 1.2px, transparent 1.7px) 0 0 / 22px 22px,
+        linear-gradient(120deg, var(--brume-l) 0%, var(--brume) 100%);
+    }
+
+    .hero h3 {
+      margin: 0 0 6px;
+      font-size: clamp(26px, 2.8vw, 36px);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+      font-weight: 600;
+    }
+
+    .hero h3 em { font-size: 1.06em; color: var(--deep); }
+
+    .hero p { margin: 0 0 18px; max-width: 360px; font-size: 16.5px; color: #3E5E62; }
+
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      padding: 13px 26px;
+      border: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--deep);
+      color: #fff;
+      font: 700 15.5px var(--disp);
+      cursor: pointer;
+      box-shadow: 0 12px 24px -14px rgba(0, 84, 95, .7);
+      transition: transform .2s, box-shadow .3s;
+    }
+
+    .btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(237, 247, 190, .55) 50%, transparent 70%);
+      transform: translateX(-120%);
+      transition: transform .7s;
+    }
+
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 18px 32px -12px rgba(0, 84, 95, .9); }
+    .btn:hover::before { transform: translateX(120%); }
+    .btn:active { transform: scale(.98); }
+
+    .btn .ar {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--limon);
+      color: var(--deep);
+      transition: transform .3s;
+    }
+
+    .btn:hover .ar { transform: translateX(4px); }
+
+    .art { justify-self: center; width: min(210px, 100%); animation: bob 6s ease-in-out infinite; }
+    @keyframes bob { 50% { transform: translateY(-6px); } }
+    .art svg { display: block; width: 100%; height: auto; overflow: visible; }
+
+
+    /* =========================================================
+       7. PROGRESS CARDS  (each in its own palette colour)
+    ========================================================= */
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+
+    .stat {
+      position: relative;
+      overflow: hidden;
+      padding: 22px 24px;
+      background: var(--bg);
+      border: 1.5px solid var(--bd);
+      border-radius: 24px;
+      transition: transform .25s, box-shadow .25s;
+    }
+
+    .stat:nth-child(1) { --bg: var(--brume-l); --bd: #B5EADB; --chip: var(--menthe); --ic: #fff; }
+    .stat:nth-child(2) { --bg: var(--limon-l); --bd: #E1EC9D; --chip: var(--lime);   --ic: var(--deep); }
+    .stat:nth-child(3) { --bg: var(--verv-l);  --bd: #CBE19A; --chip: var(--verv);   --ic: var(--deep); }
+
+    .stat:hover { transform: translateY(-3px); box-shadow: 0 24px 40px -30px rgba(0, 84, 95, .55); }
+
+    .stat .ico {
+      position: relative;
+      z-index: 1;
+      width: 44px;
+      height: 44px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      border-radius: 14px;
+      background: var(--chip);
+      color: var(--ic);
+    }
+
+    .stat .lab { position: relative; z-index: 1; font-size: 14.5px; font-weight: 500; color: var(--mut); }
+    .stat .val { position: relative; z-index: 1; font-size: 40px; line-height: 1.1; letter-spacing: -.05em; font-weight: 600; }
+    .stat .val small { font-size: 15px; font-weight: 500; color: var(--mut); letter-spacing: 0; }
+
+
+    /* =========================================================
+       8. LEARNING PROGRESS
+    ========================================================= */
+    .progress-section {
+      margin-top: clamp(24px, 4vh, 36px);
+    }
+
+    .progress-heading {
+      margin-bottom: 16px;
+    }
+
+    .progress-heading h2 {
+      margin: 0 0 6px;
+    }
+
+    .progress-heading p {
+      margin: 0;
+      color: var(--mut);
+      font-size: 15px;
+    }
+
+    .progress-card {
+      position: relative;
+      height: 340px;
+      padding: 24px;
+      background:
+        radial-gradient(rgba(0, 84, 95, .05) 1.2px, transparent 1.7px) 0 0 / 22px 22px,
+        linear-gradient(180deg, #fff 0%, var(--brume-l) 100%);
+      border: 1.5px solid #9FE3D2;
+      border-radius: 26px;
+      box-shadow: 0 24px 44px -32px rgba(0, 84, 95, .5);
+    }
+
+    #progressChart {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .no-progress {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: var(--mut);
+      padding: 30px;
+    }
+
+
+    /* =========================================================
+       9. RECENT REVIEWS
+    ========================================================= */
+    .sec-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .sec-head h2 { margin: 0; }
+
+    .view-all {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: inset 0 0 0 1.5px var(--deep);
+      color: var(--deep);
+      font-size: 13.5px;
+      font-weight: 700;
+      transition: background .2s;
+    }
+
+    .view-all:hover { background: var(--limon); }
+    .view-all span { display: inline-block; transition: transform .3s; }
+    .view-all:hover span { transform: translateX(4px); }
+
+    .recent {
+      border: 1.5px dashed #7FDCCB;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, .8);
+    }
+
+    /* once reviews are listed, the card turns solid */
+    .recent:has(.rows) {
+      border: 1.5px solid #B5EADB;
+      background: #fff;
+      box-shadow: 0 24px 44px -34px rgba(0, 84, 95, .55);
+    }
+
+    .empty {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      padding: clamp(20px, 2.6vw, 28px) clamp(20px, 3vw, 36px);
+    }
+
+    .empty .mark {
+      position: relative;
+      width: 62px;
+      height: 62px;
+      flex: none;
+      display: grid;
+      place-items: center;
+      border-radius: 18px;
+      background: var(--brume);
+      border: 1.5px solid #9FE3D2;
+      color: var(--deep);
+    }
+
+    .empty .mark svg { width: 28px; height: 28px; }
+    .empty .txt { flex: 1; }
+    .empty h4 { margin: 0 0 2px; font-size: 20px; letter-spacing: -.025em; }
+    .empty p  { margin: 0; color: var(--mut); max-width: 420px; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 12px 22px;
+      border-radius: 999px;
+      background: #fff;
+      color: var(--deep);
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1.5px var(--deep);
+      white-space: nowrap;
+      transition: background .2s;
+    }
+
+    .pill:hover { background: var(--limon); }
+    .pill .ar { transition: transform .3s; }
+    .pill:hover .ar { transform: translateX(4px); }
+
+    /* filled state, used when the backend returns reviews */
+    .rows { list-style: none; margin: 0; padding: 10px; }
+
+    .rows li + li { border-top: 1.5px dashed var(--line); }
+
+    .rows a {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 14px 16px;
+      border-radius: 18px;
+      transition: background .2s, transform .2s;
+    }
+
+    .rows a:hover { background: var(--brume-l); transform: translateX(3px); }
+
+    /* file icon tile (decoration only) */
+    .rows a::before {
+      content: '';
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300545F' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3.5h8l4 4v13H7zM15 3.5v4h4M10 12.5h6M10 16h4'/%3E%3C/svg%3E")
+          center / 22px no-repeat,
+        var(--limon);
+      box-shadow: inset 0 0 0 1.5px rgba(0, 84, 95, .1);
+      transition: transform .25s;
+    }
+
+    .rows a:hover::before { transform: rotate(-6deg); }
+
+    /* arrow on the right (decoration only) */
+    .rows a::after {
+      content: '\2192';
+      flex: none;
+      font-size: 18px;
+      line-height: 1;
+      color: var(--deep);
+      transition: transform .3s;
+    }
+
+    .rows a:hover::after { transform: translateX(4px); }
+
+    .rows .nm { flex: 1; font-size: 17px; font-weight: 600; letter-spacing: -.02em; }
+
+    /* small "Latest" tag on the newest review */
+    .rows li:first-child .nm::after {
+      content: 'Latest';
+      margin-left: 10px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--deep);
+      font: 700 11px var(--mono);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      vertical-align: 2px;
+    }
+
+    .rows .dt { font: 500 13px var(--mono); color: var(--mut); }
+
+    .rows .sc {
+      min-width: 52px;
+      padding: 6px 14px;
+      text-align: center;
+      border-radius: 14px;
+      background: #ECFFB6;
+      box-shadow: inset 0 0 0 1.5px #D5EC8A;
+      color: var(--deep);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -.02em;
+    }
+
+    /* =========================================================
+   9. IMPROVEMENT SUMMARY
+========================================================= */
+
+    .improvement-section {
+        margin-top: clamp(24px, 4vh, 36px);
+    }
+
+    .improvement-card {
+        position: relative;
+        padding: 26px;
+        background:
+            radial-gradient(
+                rgba(0, 84, 95, .05) 1.2px,
+                transparent 1.7px
+            ) 0 0 / 22px 22px,
+            linear-gradient(
+                135deg,
+                #fff 0%,
+                var(--brume-l) 100%
+            );
+        border: 1.5px solid #9FE3D2;
+        border-radius: 26px;
+        box-shadow: 0 24px 44px -32px rgba(0, 84, 95, .45);
+    }
+
+    .improvement-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 24px;
+    }
+
+    .improvement-score {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+
+    .improvement-icon {
+        width: 50px;
+        height: 50px;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        background: var(--deep);
+        color: var(--lime);
+        font-size: 25px;
+        font-weight: 700;
+    }
+
+    .improvement-label {
+        font-size: 13px;
+        color: var(--mut);
+        font-weight: 600;
+    }
+
+    .improvement-value {
+        margin-top: 2px;
+        font-size: 32px;
+        line-height: 1;
+        font-weight: 700;
+        letter-spacing: -.04em;
+    }
+
+    .status-badge {
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: var(--limon);
+        color: var(--deep);
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: capitalize;
+    }
+
+    .status-badge.decreased {
+        background: #FFE4DE;
+        color: #A8321B;
+    }
+
+    .status-badge.unchanged {
+        background: #EEF3F2;
+        color: var(--mut);
+    }
+
+    .improvement-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 24px;
+    }
+
+    .improvement-stat {
+        padding: 18px;
+        border-radius: 18px;
+        background: #fff;
+        border: 1.5px solid var(--line);
+    }
+
+    .improvement-stat .stat-number {
+        display: block;
+        font-size: 28px;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 6px;
+    }
+
+    .improvement-stat .stat-label {
+        font-size: 13px;
+        color: var(--mut);
+    }
+
+    .improvement-stat.fixed {
+        border-color: #B5EADB;
+        background: var(--brume-l);
+    }
+
+    .improvement-stat.new {
+        border-color: #F2D0C8;
+        background: #FFF6F3;
+    }
+
+    .improvement-stat.unchanged {
+        border-color: #E1EDE8;
+        background: #F8FAF9;
+    }
+
+    .category-progress {
+        padding-top: 20px;
+        border-top: 1.5px dashed var(--line);
+    }
+
+    .category-title {
+        margin-bottom: 14px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: .08em;
+        text-transform: uppercase;
+        color: var(--mut);
+    }
+
+    .category-row {
+        display: grid;
+        grid-template-columns: 160px 1fr 60px;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 12px;
+    }
+
+    .category-name {
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .category-bar {
+        height: 8px;
+        overflow: hidden;
+        border-radius: 999px;
+        background: #E7F1EE;
+    }
+
+    .category-fill {
+        height: 100%;
+        border-radius: inherit;
+        background: var(--menthe);
+    }
+
+    .category-difference {
+        text-align: right;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--deep);
+    }
+
+    .category-difference.negative {
+        color: #A8321B;
+    }
+
+    .no-improvement {
+        display: none;
+        padding: 28px;
+        text-align: center;
+        color: var(--mut);
+        border: 1.5px dashed #7FDCCB;
+        border-radius: 26px;
+        background: rgba(255, 255, 255, .8);
+    }
+
+
+    /* =========================================================
+       10. RESPONSIVE
+    ========================================================= */
+    @media (max-width: 900px) {
+      .hero  { grid-template-columns: 1fr; }
+      .art   { display: none; }
+      .stats { grid-template-columns: 1fr; gap: 12px; }
+      .stat  { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; padding: 16px 20px; }
+      .stat .ico { grid-row: span 2; margin: 0; }
+      .stat .val { font-size: 32px; }
+    }
+
+    @media (max-width: 640px) {
+      .btn   { width: 100%; justify-content: center; }
+      .empty { flex-direction: column; align-items: flex-start; }
+      .pill  { width: 100%; justify-content: center; }
+      :root  { --side: min(290px, calc(100vw - 28px)); }
+
+      .rows a::before,
+      .rows a::after { display: none; }
+      .rows li:first-child .nm::after { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- top bar -->
+  <header class="top">
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side">
+      <span></span><span></span><span></span>
+    </button>
+    <a class="logo" href="/dashboard" aria-label="C<>deLens dashboard">C<i>&lt;&gt;</i>deLens</a>
+  </header>
+
+  <!-- sidebar (opens from the hamburger) -->
+  <aside class="side" id="side" aria-label="Menu">
+    <div class="side-head">
+      <a class="logo" href="/dashboard" aria-label="C<>deLens dashboard">C<i>&lt;&gt;</i>deLens</a>
+      <button class="x" id="close" type="button" aria-label="Close menu">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+      </button>
+    </div>
+
+    <nav class="nav" aria-label="Main">
+      <a class="on" href="/dashboard" aria-current="page">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="2" /><rect x="13.5" y="3.5" width="7" height="5" rx="2" /><rect x="13.5" y="11.5" width="7" height="9" rx="2" /><rect x="3.5" y="14.5" width="7" height="6" rx="2" /></svg>
+        <span>Dashboard</span>
+      </a>
+      <a href="/analyze">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14" /></svg>
+        <span>Analyze Code</span>
+      </a>
+      <a href="/history">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+        <span>History</span>
+      </a>
+      <a href="/learn">
+        <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" /></svg>
+        <span>Learn</span>
+      </a>
+    </nav>
+
+    <div class="spacer"></div>
+    <div class="divider"></div>
+
+    <a class="out" href="/logout">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M9 8l-4 4 4 4M5 12h10" /></svg>
+      <span>Logout</span>
+    </a>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+
+  <!-- main -->
+  <main class="main" data-user="{{ name|default('', true) }}">
+    <div class="wrap">
+
+      <div class="hello" style="--i: 0;">
+          <h1>Welcome, <em id="uname">{{ user_name }}!</em><svg class="spk" viewBox="0 0 24 24" fill="#D6FB00" stroke="#00545F" stroke-width="1.5" aria-hidden="true"><path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 11-12z" /></svg></h1>        <p class="sub">Let’s make your code clearer.</p>
+      </div>
+
+      <!-- primary action -->
+      <section class="hero" style="--i: 1;" aria-labelledby="hero-t">
+        <div>
+          <h3 id="hero-t">Analyze your <em>Python code</em></h3>
+          <p>Paste your code and discover ways to improve it.</p>
+          <a class="btn" href="/analyze">Analyze Code <span class="ar">→</span></a>
+        </div>
+
+        <div class="art" aria-hidden="true">
+          <svg viewBox="0 0 300 230">
+            <line x1="196" y1="158" x2="262" y2="218" stroke="#35C8B4" stroke-width="16" stroke-linecap="round" />
+            <line x1="196" y1="158" x2="262" y2="218" stroke="#EDF7BE" stroke-width="6" stroke-linecap="round" />
+            <circle cx="140" cy="106" r="80" fill="#fff" stroke="#35C8B4" stroke-width="5" />
+            <rect x="92" y="68" width="52" height="9" rx="4.5" fill="#00545F" />
+            <rect x="106" y="86" width="74" height="9" rx="4.5" fill="#C2F2E4" />
+            <rect x="82" y="102" width="116" height="16" rx="8" fill="#EDF7BE" />
+            <rect x="92" y="105" width="66" height="9" rx="4.5" fill="#35C8B4" />
+            <rect x="106" y="126" width="48" height="9" rx="4.5" fill="#C2F2E4" />
+            <rect x="92" y="144" width="62" height="9" rx="4.5" fill="#EDF7BE" />
+            <circle cx="206" cy="58" r="17" fill="#00545F" />
+            <path d="M198 58l6 6 11-12" fill="none" stroke="#D6FB00" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- progress -->
+      <section class="blk" style="--i: 2;" aria-labelledby="prog-t">
+        <h2 id="prog-t">Your Progress</h2>
+        <div class="stats">
+          <article class="stat">
+            <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h8l4 4v13H7zM15 3.5v4h4M10 12.5h6M10 16h4" /></svg></div>
+            <div class="lab">Reviews</div>
+            <div class="val" id="s-reviews">0</div>
+          </article>
+          <article class="stat">
+            <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2" /></svg></div>
+            <div class="lab">Average Score</div>
+            <div class="val" id="s-avg">--</div>
+          </article>
+          <article class="stat">
+            <div class="ico"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.5 5.3 5.8.7-4.3 4 1.1 5.7L12 16.3 6.9 19.2 8 13.5l-4.3-4 5.8-.7z" /></svg></div>
+            <div class="lab">Best Score</div>
+            <div class="val" id="s-best">--</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- LEARNING PROGRESS -->
+
+      <section class="progress-section">
+
+          <div class="progress-heading">
+              <h2>Your Learning Progress</h2>
+              <p>
+                  Track how your CodeLens score changes across your reviews.
+              </p>
+          </div>
+
+          <div class="progress-card">
+
+              <canvas id="progressChart"></canvas>
+
+              <div id="noProgress" class="no-progress">
+                  Analyze your code at least twice to see your progress here.
+              </div>
+
+          </div>
+
+      </section>
+
+      
+      <!-- IMPROVEMENT SUMMARY -->
+      <section class="improvement-section" style="--i: 3;" aria-labelledby="improvement-t">
+
+            <div class="progress-heading">
+                <h2 id="improvement-t">Improvement Summary</h2>
+                <p>See how your latest review compares with your previous one.</p>
+            </div>
+
+            <div id="improvementSummary" class="improvement-card">
+
+                <div class="improvement-top">
+
+                    <div class="improvement-score">
+
+                        <div class="improvement-icon">↗</div>
+
+                        <div>
+                            <div class="improvement-label">Score Change</div>
+                            <div id="scoreChange" class="improvement-value">--</div>
+                        </div>
+
+                    </div>
+
+                    <div id="scoreStatus" class="status-badge">
+                        No change
+                    </div>
+
+                </div>
+
+
+                <div class="improvement-stats">
+
+                    <div class="improvement-stat fixed">
+                        <span class="stat-number" id="fixedCount">0</span>
+                        <span class="stat-label">Issues Fixed</span>
+                    </div>
+
+                    <div class="improvement-stat new">
+                        <span class="stat-number" id="newCount">0</span>
+                        <span class="stat-label">New Issues</span>
+                    </div>
+
+                    <div class="improvement-stat unchanged">
+                        <span class="stat-number" id="unchangedCount">0</span>
+                        <span class="stat-label">Unchanged</span>
+                    </div>
+
+                </div>
+
+
+                <!-- <div class="category-progress">
+
+                    <div class="category-title">Category Progress</div>
+
+                    <div id="categoryProgress"></div>
+
+                </div> -->
+
+            </div>
+
+
+            <div id="noImprovement" class="no-improvement">
+                Analyze your code at least twice to see your improvement summary.
+            </div>
+
+      </section>
+      <!-- recent reviews-->
+      <section class="blk" style="--i: 3;" aria-labelledby="rec-t">
+        <div class="sec-head">
+          <h2 id="rec-t">Recent Reviews</h2>
+          <a class="view-all" href="/history">View all <span>→</span></a>
+        </div>
+        <div class="recent" id="recent">
+          <div class="empty">
+            <div class="mark"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" /><path d="M20 20l-4.2-4.2M9 9.5L7.5 11 9 12.5M13 9.5l1.5 1.5-1.5 1.5" /></svg></div>
+            <div class="txt">
+              <h4>No reviews yet.</h4>
+              <p>Analyze your first Python program to start tracking your progress.</p>
+            </div>
+            <a class="pill" href="/analyze">Analyze Code <span class="ar">→</span></a>
+          </div>
+        </div>
+      </section> 
+
+
+
+    </div>
+  </main>
+
+
+  <script>
+    (function () {
+
+
+      var data = {{ dashboard_data | tojson }};
+
+      // console.log("DASHBOARD DATA:", data);
+      // console.log("PROGRESS DATA:", data.progress);
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      function score(v) {
+        return v === null || v === undefined ? '--' : Math.round(v) + '<small>/100</small>';
+      }
+
+      /* name of the logged-in user (filled by Flask in <main data-user>) */
+      // var raw  = document.querySelector('.main').dataset.user || '';
+      // var name = raw && raw.indexOf('\u007b\u007b') === -1 ? raw : 'there';
+      // $('uname').textContent = name + '!';
+
+      $('s-reviews').textContent = data.reviews;
+      $('s-avg').innerHTML  = score(data.avg);
+      $('s-best').innerHTML = score(data.best);
+
+      /* once reviews exist, swap the empty state for a simple list */
+      if (data.recent.length) {
+        var ul = document.createElement('ul');
+        ul.className = 'rows';
+        data.recent.slice(0, 5).forEach(function (r) {
+          var li = document.createElement('li');
+          li.innerHTML = '<a href="/history/' + r.id + '"><span class="nm"></span><span class="dt"></span><span class="sc"></span></a>';
+          li.querySelector('.nm').textContent = r.name;
+          li.querySelector('.dt').textContent = r.date;
+          li.querySelector('.sc').textContent = r.score;
+          ul.appendChild(li);
+        });
+        $('recent').innerHTML = '';
+        $('recent').appendChild(ul);
+      }
+      /* learning progress chart */
+
+      function createProgressChart() {
+
+          var canvas = $('progressChart');
+          var empty = $('noProgress');
+
+          if (!canvas || !data.progress || data.progress.length < 2) {
+
+              if (canvas) {
+                  canvas.style.display = 'none';
+              }
+
+              if (empty) {
+                  empty.style.display = 'flex';
+              }
+
+              return;
+          }
+
+          canvas.style.display = 'block';
+
+          if (empty) {
+              empty.style.display = 'none';
+          }
+
+          new Chart(canvas, {
+
+              type: 'line',
+
+              data: {
+                  labels: data.progress.map(function (item) {
+                      return 'Review ' + item.version;
+                  }),
+
+                  datasets: [{
+                      label: 'CodeLens Score',
+
+                      data: data.progress.map(function (item) {
+                          return item.score;
+                      }),
+
+                      /* design only */
+                      borderColor: '#35C8B4',
+                      borderWidth: 3,
+                      tension: 0.3,
+                      fill: true,
+                      backgroundColor: function (context) {
+                          var ch = context.chart;
+                          var area = ch.chartArea;
+                          if (!area) { return 'rgba(53, 200, 180, .15)'; }
+                          var g = ch.ctx.createLinearGradient(0, area.top, 0, area.bottom);
+                          g.addColorStop(0, 'rgba(53, 200, 180, .35)');
+                          g.addColorStop(1, 'rgba(53, 200, 180, 0)');
+                          return g;
+                      },
+
+                      /* latest review is highlighted in lime */
+                      pointBackgroundColor: function (context) {
+                          return context.dataIndex === context.dataset.data.length - 1 ? '#D6FB00' : '#fff';
+                      },
+                      pointBorderColor: '#00545F',
+                      pointBorderWidth: 2,
+                      pointRadius: function (context) {
+                          return context.dataIndex === context.dataset.data.length - 1 ? 7 : 4;
+                      },
+                      pointHoverRadius: 8,
+                      pointHoverBackgroundColor: '#D6FB00'
+                  }]
+              },
+
+              options: {
+
+                  responsive: true,
+                  maintainAspectRatio: false,
+
+                  font: {
+                      family: "'Bricolage Grotesque', system-ui, sans-serif"
+                  },
+
+                  scales: {
+
+                      x: {
+                          grid: {
+                              display: false
+                          },
+                          border: {
+                              color: '#CFE6DF'
+                          },
+                          ticks: {
+                              color: '#4C6A6E'
+                          }
+                      },
+
+                      y: {
+                          min: 0,
+                          max: 100,
+
+                          grid: {
+                              color: 'rgba(0, 84, 95, .08)'
+                          },
+                          border: {
+                              display: false
+                          },
+                          ticks: {
+                              stepSize: 20,
+                              color: '#4C6A6E'
+                          }
+                      }
+
+                  },
+
+                  plugins: {
+
+                      legend: {
+                          display: false
+                      },
+
+                      tooltip: {
+                          backgroundColor: '#00545F',
+                          titleColor: '#EDF7BE',
+                          bodyColor: '#fff',
+                          padding: 12,
+                          cornerRadius: 12,
+                          displayColors: false,
+                          callbacks: {
+                              label: function (context) {
+                                  return 'Score: ' + context.parsed.y + '/100';
+                              }
+                          }
+                      }
+
+                  }
+              }
+
+          });
+      }
+
+      createProgressChart();
+      /* =========================================================
+   IMPROVEMENT SUMMARY
+========================================================= */
+
+    function createImprovementSummary() {
+
+        var summary = data.evolution;
+
+        var card = $('improvementSummary');
+        var empty = $('noImprovement');
+
+        /* No comparison available yet */
+        if (!summary) {
+
+            if (card) {
+                card.style.display = 'none';
+            }
+
+            if (empty) {
+                empty.style.display = 'block';
+            }
+
+            return;
+        }
+
+        if (card) {
+            card.style.display = 'block';
+        }
+
+        if (empty) {
+            empty.style.display = 'none';
+        }
+
+
+        /* -------------------------
+          SCORE CHANGE
+        ------------------------- */
+
+        var scoreData = summary.score;
+        var difference = Number(scoreData.difference) || 0;
+
+        var scoreElement = $('scoreChange');
+
+        if (difference > 0) {
+
+            scoreElement.textContent =
+                '+' + Math.round(difference) + ' points';
+
+        } else if (difference < 0) {
+
+            scoreElement.textContent =
+                Math.round(difference) + ' points';
+
+        } else {
+
+            scoreElement.textContent =
+                '0 points';
+        }
+
+
+        /* -------------------------
+          SCORE STATUS
+        ------------------------- */
+
+        var statusElement = $('scoreStatus');
+
+        statusElement.textContent = scoreData.status;
+
+        statusElement.className =
+            'status-badge ' + scoreData.status;
+
+
+        /* -------------------------
+          ISSUE COUNTS
+        ------------------------- */
+
+        $('fixedCount').textContent =
+            summary.fixed_count;
+
+        $('newCount').textContent =
+            summary.new_count;
+
+        $('unchangedCount').textContent =
+            summary.unchanged_count;
+
+
+        /* -------------------------
+          CATEGORY PROGRESS
+        ------------------------- */
+
+      var categoryContainer = $('categoryProgress');
+
+      if (categoryContainer) {
+          categoryContainer.innerHTML = '';
+
+          var categories = summary.categories || {};
+
+          Object.keys(categories).sort().forEach(function (category) {
+
+              var item = categories[category];
+
+              var categoryDifference =
+                  Number(item.difference) || 0;
+
+              var currentScore =
+                  Number(item.current);
+
+              if (isNaN(currentScore)) {
+                  currentScore = 0;
+              }
+
+              currentScore = Math.max(
+                  0,
+                  Math.min(100, currentScore)
+              );
+
+              var row = document.createElement('div');
+              row.className = 'category-row';
+
+              var name = document.createElement('div');
+              name.className = 'category-name';
+              name.textContent = category;
+
+              var bar = document.createElement('div');
+              bar.className = 'category-bar';
+
+              var fill = document.createElement('div');
+              fill.className = 'category-fill';
+              fill.style.width = currentScore + '%';
+
+              bar.appendChild(fill);
+
+              var diff = document.createElement('div');
+              diff.className = 'category-difference';
+
+              if (categoryDifference > 0) {
+                  diff.textContent =
+                      '+' + Math.round(categoryDifference);
+              } else {
+                  diff.textContent =
+                      Math.round(categoryDifference);
+
+                  if (categoryDifference < 0) {
+                      diff.classList.add('negative');
+                  }
+              }
+
+              row.appendChild(name);
+              row.appendChild(bar);
+              row.appendChild(diff);
+
+              categoryContainer.appendChild(row);
+          });
+      }
+    }
+
+
+    createImprovementSummary();
+
+    /* hamburger menu: opens / closes the sidebar */
+    var burger = $('burger');
+
+      function toggle(open) {
+        document.body.classList.toggle('open', open);
+        burger.setAttribute('aria-expanded', String(open));
+        burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+        if (open) { $('close').focus(); } else { burger.focus(); }
+      }
+
+      burger.addEventListener('click', function () { toggle(!document.body.classList.contains('open')); });
+      $('close').addEventListener('click', function () { toggle(false); });
+      $('scrim').addEventListener('click', function () { toggle(false); });
+      addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && document.body.classList.contains('open')) toggle(false);
+      });
+
+    })();
+  </script>
+</body>
+
+</html>

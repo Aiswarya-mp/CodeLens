@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Log in | CodeLens</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><rect width='1' height='1' fill='transparent'/></svg>">
+  <meta name="color-scheme" content="light">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* =========================================================
+       1. PALETTE  (edit colours here)
+       pale lime #ecffb6  ·  lime #d6fb00  ·  deep teal #00545f
+    ========================================================= */
+    :root {
+      --ink:    #06262B;     /* main text            */
+      --mut:    #4C6A6E;     /* secondary text       */
+      --line:   #DDEAE3;     /* borders              */
+
+      --deep:   #00545F;     /* deep teal            */
+      --teal:   #4FA3A6;     /* mid teal (doodles)   */
+      --tint:   #DDEEEA;     /* light teal tint      */
+      --pale:   #ECFFB6;     /* pale lime            */
+      --lime:   #D6FB00;     /* bright lime          */
+
+      --blue:   #CFE3F3;     /* back card: light blue  */
+      --beige:  #F1E7D0;     /* back card: beige       */
+      --sand:   #F8F2E4;     /* back card: pale beige  */
+
+      --dg:     #0A3B2A;     /* logo: dark green     */
+      --green:  #3DCB4E;     /* logo: bright green   */
+
+      /* spacing that shrinks on shorter screens so the card always fits */
+      --gap:    clamp(10px, 1.9vh, 20px);
+
+      --disp:   'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --serif:  'Instrument Serif', Georgia, serif;
+      --mono:   'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+
+      color-scheme: light;
+    }
+
+
+    /* =========================================================
+       2. BASE
+    ========================================================= */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font: 400 16px/1.55 var(--disp);
+      color: var(--ink);
+      background: #FBFFF4;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--deep);
+      outline-offset: 3px;
+      border-radius: 10px;
+    }
+
+    em {
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 400;
+      letter-spacing: -.01em;
+    }
+
+
+    /* =========================================================
+       3. PAGE LAYOUT
+    ========================================================= */
+    .page {
+      position: relative;
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: calc(env(safe-area-inset-top, 0px) + 68px) 18px 48px;
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+
+    /* =========================================================
+       4. TOP BAR  (logo + back link)
+    ========================================================= */
+    .logo {
+      position: absolute;
+      left: clamp(18px, 3vw, 36px);
+      top: calc(env(safe-area-inset-top, 0px) + 20px);
+      z-index: 5;
+      font-weight: 700;
+      font-size: 22px;
+      letter-spacing: -.03em;
+      color: var(--dg);
+    }
+
+    .logo i {
+      font: 700 17px var(--mono);
+      font-style: normal;
+      color: var(--green);
+      margin: 0 1px;
+    }
+
+    .back {
+      position: absolute;
+      right: clamp(18px, 3vw, 36px);
+      top: calc(env(safe-area-inset-top, 0px) + 18px);
+      z-index: 5;
+      padding: 9px 16px;
+      border-radius: 99px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--deep);
+      background: rgba(255, 255, 255, .75);
+      box-shadow: inset 0 0 0 1.5px var(--line);
+      transition: background .25s, box-shadow .25s;
+    }
+
+    .back:hover {
+      background: var(--pale);
+      box-shadow: inset 0 0 0 1.5px var(--lime);
+    }
+
+
+    /* =========================================================
+       5. BLOB SHAPES  (big, smooth, uneven, partly off-screen)
+       Per-blob settings are inline in the HTML:
+         --c  colour     --w  width     --ar  width/height ratio
+         --r  rotation   --br starting corner shape
+         left / right / top / bottom  position
+    ========================================================= */
+    .blob {
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      width: clamp(150px, var(--w, 24vw), 560px);
+      aspect-ratio: var(--ar, 1);
+      background: var(--c);
+      border-radius: var(--br, 42% 58% 70% 30% / 45% 45% 55% 55%);
+      transform: rotate(var(--r, 0deg));
+      animation: blob-morph 18s ease-in-out infinite alternate;
+    }
+
+    @keyframes blob-morph {
+      0% {
+        transform: rotate(var(--r, 0deg)) scale(1);
+      }
+      50% {
+        border-radius: 58% 42% 38% 62% / 52% 62% 38% 48%;
+        transform: rotate(calc(var(--r, 0deg) + 5deg)) scale(1.04);
+      }
+      100% {
+        border-radius: 36% 64% 54% 46% / 60% 38% 62% 40%;
+        transform: rotate(calc(var(--r, 0deg) - 4deg)) scale(.97);
+      }
+    }
+
+
+    /* =========================================================
+       6. FLOATING BUBBLES  (small, rise slowly)
+    ========================================================= */
+    .bb {
+      position: absolute;
+      z-index: -1;
+      pointer-events: none;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 84, 95, .28);
+      background: rgba(255, 255, 255, .45);
+      opacity: 0;
+      animation: bubble 11s linear infinite;
+      animation-delay: var(--t, 0s);
+    }
+
+    @keyframes bubble {
+      0%   { transform: translateY(0) scale(.7);      opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: .8; }
+      100% { transform: translateY(-34vh) scale(1.1); opacity: 0; }
+    }
+
+
+    /* =========================================================
+       7. MINIMAL DOODLES
+    ========================================================= */
+    .dd {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      overflow: visible;
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      animation: float 7s ease-in-out infinite;
+      animation-delay: var(--t, 0s);
+    }
+
+    .gl {
+      position: absolute;
+      z-index: 0;
+      pointer-events: none;
+      font: 700 54px/1 var(--mono);
+      color: transparent;
+      -webkit-text-stroke: 1.8px var(--teal);
+      opacity: .75;
+      animation: float 8s ease-in-out infinite;
+      animation-delay: var(--t, 0s);
+    }
+
+    @keyframes float {
+      50% { transform: translateY(-9px) rotate(var(--r, 4deg)); }
+    }
+
+    .twinkle {
+      animation: twinkle 3s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { transform: scale(.6) rotate(0);       opacity: .6; }
+      50%      { transform: scale(1.15) rotate(25deg); opacity: 1; }
+    }
+
+    .turn {
+      animation: turn 30s linear infinite;
+    }
+
+    @keyframes turn {
+      to { transform: rotate(360deg); }
+    }
+
+    /* doodle positions */
+    .x1 { left: 9%;   top: 24%;    width: 34px; }
+    .x2 { right: 10%; top: 22%;    width: 96px; --t: -1s; }
+    .x3 { left: 7%;   top: 60%;    width: 40px; --t: -2s; }
+    .x4 { right: 8%;  top: 56%;    width: 84px; }
+    .x5 { left: 12%;  bottom: 12%; width: 84px; --t: -3s; }
+    .x6 { right: 14%; bottom: 12%; width: 28px; }
+    .g1 { right: 6%;  top: 40%;    --t: -2s; }
+    .g2 { left: 6%;   top: 40%;    font-size: 46px; --t: -4s; -webkit-text-stroke-color: var(--deep); }
+
+
+    /* =========================================================
+       8. STACKED CARDS  (blue + beige, tucked close to the card)
+    ========================================================= */
+    .stack {
+      position: relative;
+      width: min(520px, 100%);
+      animation: pop .9s cubic-bezier(.2, .8, .2, 1) both;
+    }
+
+    @keyframes pop {
+      from { opacity: 0; transform: translateY(24px) scale(.97); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .layer {
+      position: absolute;
+      inset: 0;
+      border-radius: 32px;
+      border: 1.5px solid rgba(6, 38, 43, .08);
+      box-shadow: 0 14px 30px -22px rgba(6, 38, 43, .45);
+      transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+    }
+
+    .l1 {
+      background: var(--beige);
+      transform: translate(-12px, 10px) rotate(-3deg);
+      animation: sway1 9s ease-in-out infinite alternate;
+    }
+
+    .l2 {
+      background: var(--blue);
+      transform: translate(12px, 14px) rotate(2.6deg);
+      animation: sway2 11s ease-in-out infinite alternate;
+    }
+
+    .l3 {
+      background: var(--sand);
+      transform: translate(0, 24px) rotate(-.8deg);
+    }
+
+    @keyframes sway1 {
+      to { transform: translate(-16px, 12px) rotate(-4deg); }
+    }
+
+    @keyframes sway2 {
+      to { transform: translate(16px, 16px) rotate(3.4deg); }
+    }
+
+    .stack:hover .l1 {
+      animation-play-state: paused;
+      transform: translate(-22px, 12px) rotate(-5deg);
+    }
+
+    .stack:hover .l2 {
+      animation-play-state: paused;
+      transform: translate(22px, 16px) rotate(4.4deg);
+    }
+
+
+    /* =========================================================
+       9. LOGIN CARD
+    ========================================================= */
+    .card {
+      position: relative;
+      z-index: 1;
+      padding: clamp(34px, 5vh, 52px) clamp(24px, 4.6vw, 44px) clamp(30px, 4.6vh, 44px);
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 32px;
+      box-shadow:
+        0 30px 60px -32px rgba(0, 84, 95, .4),
+        0 2px 6px rgba(6, 38, 43, .04);
+    }
+
+    .card > * {
+      animation: up .8s cubic-bezier(.2, .8, .2, 1) both;
+      animation-delay: calc(var(--i) * .07s + .2s);
+    }
+
+    @keyframes up {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: none; }
+    }
+
+    .hi {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: var(--gap);
+      padding: 6px 13px;
+      border-radius: 99px;
+      font: 500 13px var(--mono);
+      color: var(--deep);
+      background: var(--pale);
+    }
+
+    .hi::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--deep);
+      animation: ping 2s infinite;
+    }
+
+    @keyframes ping {
+      0%        { box-shadow: 0 0 0 0 rgba(0, 84, 95, .5); }
+      70%, 100% { box-shadow: 0 0 0 8px rgba(0, 84, 95, 0); }
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(34px, 4.2vh + 12px, 48px);
+      line-height: 1.05;
+      letter-spacing: -.045em;
+      font-weight: 600;
+    }
+
+    h1 em {
+      font-size: 1.06em;
+      color: var(--deep);
+      padding: 0 .08em;
+      background: linear-gradient(transparent 62%, var(--lime) 62%, var(--lime) 92%, transparent 92%);
+    }
+
+    .sub {
+      margin: 0 0 var(--gap);
+      color: var(--mut);
+    }
+
+
+    /* =========================================================
+       10. BUTTONS (general + Google)
+    ========================================================= */
+    .btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 26px;
+      border: 0;
+      border-radius: 999px;
+      font: 600 15.5px var(--disp);
+      cursor: pointer;
+      overflow: hidden;
+      transition: box-shadow .3s, background .25s, transform .2s;
+    }
+
+    .g {
+      width: 100%;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: inset 0 0 0 1.5px var(--line);
+    }
+
+    .g:hover {
+      background: var(--pale);
+      box-shadow: inset 0 0 0 1.5px var(--deep);
+    }
+
+    .g svg {
+      width: 20px;
+      height: 20px;
+      transition: transform .35s cubic-bezier(.3, 1.6, .5, 1);
+    }
+
+    .g:hover svg {
+      transform: rotate(-12deg) scale(1.15);
+    }
+
+    .or {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin: var(--gap) 0;
+      font-size: 13px;
+      color: var(--mut);
+    }
+
+    .or::before,
+    .or::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--line);
+    }
+
+
+    /* =========================================================
+       11. FORM FIELDS  (floating labels)
+    ========================================================= */
+    .fld {
+      margin-bottom: calc(var(--gap) * .8);
+    }
+
+    .ctl {
+      position: relative;
+    }
+
+    .ctl input {
+      width: 100%;
+      padding: 24px 18px 8px;
+      font: 500 15.5px var(--disp);
+      color: var(--ink);
+      background: #fff;
+      border: 1.5px solid var(--line);
+      border-radius: 16px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .ctl input::placeholder {
+      color: transparent;
+    }
+
+    .ctl input:hover {
+      border-color: #9CBFC1;
+    }
+
+    .ctl input:focus {
+      outline: 0;
+      border-color: var(--deep);
+      box-shadow: 0 0 0 4px rgba(214, 251, 0, .5);
+    }
+
+    .ctl label {
+      position: absolute;
+      left: 19px;
+      top: 17px;
+      font-size: 15.5px;
+      color: var(--mut);
+      pointer-events: none;
+      transform-origin: left top;
+      transition: transform .2s, color .2s;
+    }
+
+    .ctl input:focus + label,
+    .ctl input:not(:placeholder-shown) + label {
+      transform: translateY(-10px) scale(.76);
+      font-weight: 600;
+      color: var(--deep);
+    }
+
+    .ctl input:-webkit-autofill + label {
+      transform: translateY(-10px) scale(.76);
+      font-weight: 600;
+      color: var(--deep);
+    }
+
+
+    .ctl.pw input {
+      padding-right: 54px;
+    }
+
+    .fld.err .ctl {
+      animation: shake .4s;
+    }
+
+    .fld.err .ctl input {
+      border-color: #C8432B;
+      box-shadow: 0 0 0 4px rgba(200, 67, 43, .12);
+    }
+
+    @keyframes shake {
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+
+    .msg {
+      display: none;
+      margin: 6px 0 0 4px;
+      font-size: 12.5px;
+      color: #A8321B;
+    }
+
+    .fld.err .msg {
+      display: block;
+    }
+
+    .eye {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      width: 38px;
+      height: 38px;
+      margin-top: -19px;
+      display: grid;
+      place-items: center;
+      border: 0;
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .eye:hover {
+      background: var(--pale);
+    }
+
+    .eye svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: var(--deep);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+
+    /* =========================================================
+       12. REMEMBER ROW
+    ========================================================= */
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 2px 0 var(--gap);
+      font-size: 14.5px;
+    }
+
+    .chk {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--mut);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chk input {
+      position: absolute;
+      opacity: 0;
+    }
+
+    .chk i {
+      width: 20px;
+      height: 20px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: #fff;
+      border: 1.5px solid var(--deep);
+      transition: background .2s, transform .2s;
+    }
+
+    .chk:hover i {
+      transform: scale(1.08);
+    }
+
+    .chk i svg {
+      width: 12px;
+      height: 12px;
+      fill: none;
+      stroke: #fff;
+      stroke-width: 3.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 20;
+      stroke-dashoffset: 20;
+      transition: stroke-dashoffset .3s;
+    }
+
+    .chk input:checked + i {
+      background: var(--deep);
+    }
+
+    .chk input:checked + i svg {
+      stroke-dashoffset: 0;
+    }
+
+    .chk input:focus-visible + i {
+      outline: 2px solid var(--deep);
+      outline-offset: 3px;
+    }
+
+    .link {
+      font-weight: 600;
+      color: var(--deep);
+    }
+
+    .link:hover {
+      box-shadow: inset 0 -3px 0 var(--lime);
+    }
+
+
+    /* =========================================================
+       13. LOG IN BUTTON  (animated)
+    ========================================================= */
+    #f {
+      position: relative;
+    }
+
+    .go {
+      width: 100%;
+      padding: 16px 26px;
+      font-size: 16px;
+      color: #fff;
+      background: var(--deep);
+      box-shadow: 0 14px 30px -12px rgba(0, 84, 95, .8);
+      animation: glow 2.8s ease-out infinite;
+    }
+
+    /* idle glow pulse (lime ring) */
+    @keyframes glow {
+      0%        { box-shadow: 0 14px 30px -12px rgba(0, 84, 95, .8), 0 0 0 0 rgba(214, 251, 0, .55); }
+      70%, 100% { box-shadow: 0 14px 30px -12px rgba(0, 84, 95, .8), 0 0 0 14px rgba(214, 251, 0, 0); }
+    }
+
+    /* sheen sweeps across every few seconds, faster on hover */
+    .go::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 30%, rgba(214, 251, 0, .55) 50%, transparent 70%);
+      transform: translateX(-120%);
+      animation: sheen 4.5s ease-in-out 1.2s infinite;
+    }
+
+    @keyframes sheen {
+      0%        { transform: translateX(-120%); }
+      28%, 100% { transform: translateX(120%); }
+    }
+
+    .go:hover::before {
+      animation-duration: 1.4s;
+    }
+
+    /* arrow nudges forward */
+    .go .ar {
+      display: inline-block;
+      animation: nudge 1.8s ease-in-out infinite;
+    }
+
+    @keyframes nudge {
+      0%, 100% { transform: translateX(0); }
+      50%      { transform: translateX(5px); }
+    }
+
+    .go:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 38px -12px rgba(0, 84, 95, .9);
+    }
+
+    .go:active {
+      transform: scale(.98);
+    }
+
+    .go:disabled {
+      cursor: progress;
+      animation: none;
+    }
+
+    /* click ripple */
+    .rip {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      margin: -7px 0 0 -7px;
+      border-radius: 50%;
+      background: rgba(214, 251, 0, .7);
+      pointer-events: none;
+      animation: ripple .7s ease-out forwards;
+    }
+
+    @keyframes ripple {
+      to { transform: scale(26); opacity: 0; }
+    }
+
+    /* loading state: spinner + progress bar */
+    .spin {
+      display: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2.5px solid rgba(255, 255, 255, .35);
+      border-top-color: #fff;
+      animation: spin .7s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .go.load .spin {
+      display: inline-block;
+    }
+
+    .go.load .ar,
+    .go.load::before {
+      display: none;
+    }
+
+    .go::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 4px;
+      width: 0;
+      background: var(--lime);
+    }
+
+    .go.load::after {
+      animation: bar 1s ease-in-out forwards;
+    }
+
+    @keyframes bar {
+      to { width: 100%; }
+    }
+
+    /* success state */
+    .go.done {
+      color: #00363D;
+      background: var(--lime);
+      box-shadow: 0 14px 30px -12px rgba(214, 251, 0, .9);
+      animation: done .6s cubic-bezier(.3, 1.6, .5, 1);
+    }
+
+    .go.done::before,
+    .go.done::after,
+    .go.done .spin {
+      display: none;
+    }
+
+    @keyframes done {
+      0%   { transform: scale(.94); }
+      100% { transform: scale(1); }
+    }
+
+    /* confetti burst */
+    .dot {
+      position: absolute;
+      z-index: 3;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: burst .9s cubic-bezier(.2, .8, .3, 1) forwards;
+    }
+
+    @keyframes burst {
+      to {
+        transform: translate(var(--x), var(--y)) scale(.4);
+        opacity: 0;
+      }
+    }
+
+    .foot {
+      margin: var(--gap) 0 0;
+      text-align: center;
+      color: var(--mut);
+    }
+
+
+    /* =========================================================
+       14. RESPONSIVE
+    ========================================================= */
+    @media (max-width: 1000px) {
+      .dd,
+      .gl {
+        display: none;
+      }
+    }
+
+    /* shorter screens: hide the subtitle so the card still fits */
+    @media (max-height: 780px) {
+      .sub {
+        display: none;
+      }
+    }
+
+    @media (max-height: 680px) {
+      .hi {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .page {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 70px);
+      }
+
+      .back,
+      .bb {
+        display: none;
+      }
+
+      .l1 {
+        transform: translate(-8px, 10px) rotate(-3deg);
+        animation: none;
+      }
+
+      .l2 {
+        transform: translate(8px, 13px) rotate(2.4deg);
+        animation: none;
+      }
+
+      .l3 {
+        transform: translate(0, 22px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- blob shapes: big, smooth, uneven, partly off-screen -->
+    <i class="blob" style="--c: #E4F98A; --w: 10vw; --ar: 1; --r: -8deg; --br: 50%; left: 5vw; top: 26%;" aria-hidden="true"></i>
+    <i class="blob" style="--c: #CFE3DC; --w: 26vw; --ar: 1.05; --r: 6deg;  --br: 58% 42% 38% 62% / 52% 62% 38% 48%; right: -7vw; top: 2%;"     aria-hidden="true"></i>
+    <i class="blob" style="--c: #ECFFB6; --w: 22vw; --ar: 1.3;  --r: 14deg; --br: 36% 64% 54% 46% / 60% 38% 62% 40%; right: 5vw;  bottom: -14%;" aria-hidden="true"></i>
+    <i class="blob" style="--c: #DDEEEA; --w: 20vw; --ar: 1.4;  --r: -10deg; --br: 50% 50% 62% 38% / 40% 56% 44% 60%; left: 14vw; bottom: -16%;" aria-hidden="true"></i>
+    <i class="blob" style="--c: #F1FFA6; --w: 18vw; --ar: 1.2;  --r: 20deg; --br: 64% 36% 44% 56% / 48% 42% 58% 52%; left: 40vw;  top: -13%;"   aria-hidden="true"></i>
+
+    <!-- floating bubbles -->
+    <i class="bb" style="left: 20%;  bottom: 22%; width: 22px; height: 22px;"             aria-hidden="true"></i>
+    <i class="bb" style="left: 46%;  bottom: 6%;  width: 14px; height: 14px; --t: -4s;"   aria-hidden="true"></i>
+    <i class="bb" style="right: 22%; bottom: 18%; width: 26px; height: 26px; --t: -2s;"   aria-hidden="true"></i>
+    <i class="bb" style="right: 40%; top: 12%;    width: 16px; height: 16px; --t: -6s;"   aria-hidden="true"></i>
+    <i class="bb" style="left: 5%;   top: 44%;    width: 18px; height: 18px; --t: -8s;"   aria-hidden="true"></i>
+
+    <!-- minimal doodles -->
+    <svg class="dd x1 twinkle" viewBox="0 0 24 24" fill="#D6FB00" stroke="#00545F" stroke-width="1.2" aria-hidden="true">
+      <path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" />
+    </svg>
+
+    <svg class="dd x2" viewBox="0 0 120 24" stroke="#4FA3A6" stroke-width="4" aria-hidden="true">
+      <path d="M3 12q10-14 20 0t20 0 20 0 20 0 20 0 20 0" />
+    </svg>
+
+    <svg class="dd x3" viewBox="0 0 40 40" stroke="#4FA3A6" stroke-width="4" aria-hidden="true">
+      <path d="M8 12h12M14 6v12M26 28h10M31 23v10" />
+    </svg>
+
+    <svg class="dd x4 turn" viewBox="0 0 100 100" stroke="#4FA3A6" stroke-width="2.6" stroke-dasharray="3 9" aria-hidden="true">
+      <circle cx="50" cy="50" r="44" />
+      <circle cx="50" cy="50" r="26" stroke="#D6FB00" />
+    </svg>
+
+    <svg class="dd x5" viewBox="0 0 80 20" stroke="#00545F" stroke-width="3.4" aria-hidden="true">
+      <path d="M3 10q8-12 16 0t16 0 16 0 16 0 12 0" />
+    </svg>
+
+    <svg class="dd x6 twinkle" viewBox="0 0 24 24" fill="#ECFFB6" stroke="#00545F" stroke-width="1.2" style="animation-delay: -1.4s;" aria-hidden="true">
+      <path d="M12 0c1 8 4 11 12 12-8 1-11 4-12 12-1-8-4-11-12-12 8-1 11-4 12-12z" />
+    </svg>
+
+    <span class="gl g1" aria-hidden="true">&lt;/&gt;</span>
+    <span class="gl g2" aria-hidden="true">{ }</span>
+
+    <!-- top bar -->
+    <a class="logo" href="/" aria-label="C<>deLens home">C<i>&lt;&gt;</i>deLens</a>
+    <a class="back" href="/">← Back to home</a>
+
+    <!-- login -->
+    <main class="stack">
+      <div class="layer l3" aria-hidden="true"></div>
+      <div class="layer l2" aria-hidden="true"></div>
+      <div class="layer l1" aria-hidden="true"></div>
+
+      <section class="card" aria-labelledby="ttl">
+        <h1 id="ttl" style="--i: 1;">Welcome <em>back.</em></h1>
+        <p class="sub" style="--i: 2;">Log in to keep improving your Python.</p>
+
+        <a class="btn g" id="google" href="/login/google" style="--i: 3;">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.7v3h3.9c2.3-2.1 3.5-5.2 3.5-8.9z" />
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 7.9-2.9l-3.9-3c-1.1.7-2.5 1.2-4 1.2-3.1 0-5.7-2.1-6.6-4.9H1.4v3.1A12 12 0 0 0 12 24z" />
+            <path fill="#FBBC05" d="M5.4 14.4a7.2 7.2 0 0 1 0-4.7V6.6H1.4a12 12 0 0 0 0 10.9z" />
+            <path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.4 6.6l4 3.1C6.3 6.9 8.9 4.8 12 4.8z" />
+          </svg>
+          Continue with Google
+        </a>
+
+        <div class="or" style="--i: 4;">or log in with email</div>
+
+        <form id="f" action="/login" method="POST" novalidate style="--i: 5;">
+
+          <div class="fld" id="g-em">
+            <div class="ctl">
+              <input id="em" name="email" type="email" autocomplete="email" placeholder=" " required>
+              <label for="em">Email address</label>
+            </div>
+            <div class="msg">Enter a valid email address.</div>
+          </div>
+
+          <div class="fld" id="g-pw">
+            <div class="ctl pw">
+              <input id="pw" name="password" type="password" autocomplete="current-password" placeholder=" " required>
+              <label for="pw">Password</label>
+              <button class="eye" id="eye" type="button" aria-label="Show password" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M2 12s3.6-6.5 10-6.5S22 12 22 12s-3.6 6.5-10 6.5S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            <div class="msg">Password must be at least 6 characters.</div>
+          </div>
+
+          <div class="row">
+            <label class="chk">
+              <input type="checkbox" name="remember">
+              <i>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" /></svg>
+              </i>
+              Keep me logged in
+            </label>
+            <a class="link" href="/forgot-password">Forgot password?</a>
+          </div>
+
+          <button class="btn go" id="go" type="submit">
+            <span class="spin" aria-hidden="true"></span>
+            <span id="lbl">Log in</span>
+            <span class="ar">→</span>
+          </button>
+
+        </form>
+
+        <p class="foot" style="--i: 6;">
+          New to CodeLens? <a class="link" href="/register">Create an account</a>
+        </p>
+      </section>
+    </main>
+  </div>
+
+
+  <script>
+    (function () {
+      var $   = function (id) { return document.getElementById(id); };
+      var em  = $('em');
+      var pw  = $('pw');
+      var eye = $('eye');
+      var f   = $('f');
+      var go  = $('go');
+      var lbl = $('lbl');
+
+      /* show an error on a field (and shake it) or clear it */
+      function check(id, ok) {
+        var g = $('g-' + id);
+        g.classList.remove('err');
+        if (!ok) {
+          void g.offsetWidth;          // restart the shake animation
+          g.classList.add('err');
+        }
+        return ok;
+      }
+
+      em.addEventListener('input', function () { $('g-em').classList.remove('err'); });
+      pw.addEventListener('input', function () { $('g-pw').classList.remove('err'); });
+
+      /* show / hide password */
+      eye.addEventListener('click', function () {
+        var show = pw.type === 'password';
+        pw.type = show ? 'text' : 'password';
+        eye.setAttribute('aria-pressed', String(show));
+        eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        pw.focus();
+      });
+
+      /* click ripple on the login button */
+      go.addEventListener('pointerdown', function (e) {
+        if (go.disabled) return;
+        var r   = go.getBoundingClientRect();
+        var rip = document.createElement('span');
+        rip.className  = 'rip';
+        rip.style.left = (e.clientX - r.left) + 'px';
+        rip.style.top  = (e.clientY - r.top) + 'px';
+        go.appendChild(rip);
+        setTimeout(function () { rip.remove(); }, 700);
+      });
+
+      /* small confetti burst on success */
+      function confetti() {
+        var colors = ['#D6FB00', '#ECFFB6', '#00545F', '#4FA3A6', '#FFFFFF'];
+        for (var i = 0; i < 14; i++) {
+          var d     = document.createElement('span');
+          var angle = (Math.PI * 2 * i) / 14;
+          var dist  = 60 + Math.random() * 40;
+          d.className = 'dot';
+          d.style.background = colors[i % colors.length];
+          d.style.left = (go.offsetLeft + go.offsetWidth / 2) + 'px';
+          d.style.top  = (go.offsetTop + go.offsetHeight / 2) + 'px';
+          d.style.setProperty('--x', Math.cos(angle) * dist + 'px');
+          d.style.setProperty('--y', Math.sin(angle) * dist * .6 + 'px');
+          f.appendChild(d);
+          setTimeout(function (el) { el.remove(); }.bind(null, d), 900);
+        }
+      }
+
+      /* submit: validate first, then let Flask process the login */
+      f.addEventListener('submit', function (e) {
+        var okEmail = check('em', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em.value.trim()));
+        var okPass  = check('pw', pw.value.length >= 6);
+
+        if (!okEmail || !okPass) {
+          e.preventDefault();
+          return;
+        }
+
+        go.disabled = true;
+        go.classList.add('load');
+        lbl.textContent = 'Logging in…';
+      });
+
+    })();
+  </script>
+</body>
+
+</html>

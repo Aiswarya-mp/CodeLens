@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+
+    <title>Learn | CodeLens</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='learn.css') }}">
+</head>
+
+<body>
+
+    <header class="learn-header">
+
+        <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="side">
+            <span></span><span></span><span></span>
+        </button>
+
+        <div class="logo">
+            C<span>&lt;&gt;</span>deLens
+        </div>
+
+        <a href="/dashboard" class="back-btn">
+            ← Dashboard
+        </a>
+
+    </header>
+
+
+    <!-- sidebar (opens from the hamburger) -->
+    <aside class="side" id="side" aria-label="Menu">
+        <div class="side-head">
+            <a class="logo" href="/dashboard" aria-label="C<>deLens dashboard">C<i>&lt;&gt;</i>deLens</a>
+            <button class="x" id="close" type="button" aria-label="Close menu">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+            </button>
+        </div>
+
+        <nav class="nav" aria-label="Main">
+            <a href="/dashboard">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="8" rx="2" /><rect x="13.5" y="3.5" width="7" height="5" rx="2" /><rect x="13.5" y="11.5" width="7" height="9" rx="2" /><rect x="3.5" y="14.5" width="7" height="6" rx="2" /></svg>
+                <span>Dashboard</span>
+            </a>
+            <a href="/analyze">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5M13.5 5l-3 14" /></svg>
+                <span>Analyze Code</span>
+            </a>
+            <a href="/history">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>
+                <span>History</span>
+            </a>
+            <a class="on" href="/learn" aria-current="page">
+                <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v15H5.5A1.5 1.5 0 0 0 4 20.5zM20 5.5A1.5 1.5 0 0 0 18.5 4H13v15h5.5a1.5 1.5 0 0 1 1.5 1.5z" /></svg>
+                <span>Learn</span>
+            </a>
+        </nav>
+
+        <div class="spacer"></div>
+        <div class="divider"></div>
+
+        <a class="out" href="/logout">
+            <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h4.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H14M9 8l-4 4 4 4M5 12h10" /></svg>
+            <span>Logout</span>
+        </a>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+
+
+    <main class="learn-container">
+
+        <section class="hero">
+
+            <div>
+
+                <p class="eyebrow">CODELENS LEARN</p>
+
+                <h1>
+                    Understand your
+                    <span>Python code.</span>
+                </h1>
+
+                <p class="hero-text">
+                    Paste your Python code and see what each part does,
+                    then simulate how the program executes step by step.
+                </p>
+
+            </div>
+
+            <div class="art" aria-hidden="true">
+                <svg viewBox="0 0 300 230">
+                    <line x1="196" y1="158" x2="262" y2="218" stroke="#35C8B4" stroke-width="16" stroke-linecap="round" />
+                    <line x1="196" y1="158" x2="262" y2="218" stroke="#EDF7BE" stroke-width="6" stroke-linecap="round" />
+                    <circle cx="140" cy="106" r="80" fill="#fff" stroke="#35C8B4" stroke-width="5" />
+                    <path d="M112 82l-24 24 24 24M168 82l24 24-24 24M152 76l-24 60" fill="none" stroke="#00545F" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="214" cy="48" r="17" fill="#D6FB00" />
+                    <path d="M214 38c.7 6 2.7 8.3 8 9-5.3.7-7.3 3-8 9-.7-6-2.7-8.3-8-9 5.3-.7 7.3-3 8-9z" fill="#00545F" />
+                    <circle cx="58" cy="178" r="9" fill="#C2F2E4" />
+                    <circle cx="84" cy="196" r="5" fill="#A4CF4A" />
+                </svg>
+            </div>
+
+        </section>
+
+
+        <!-- CODE INPUT -->
+
+        <section class="code-card">
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Your Python Code</h2>
+
+                    <p>
+                        Enter a Python program to understand it.
+                    </p>
+                </div>
+
+            </div>
+
+
+            <div class="editor">
+
+                <div class="editor-bar" aria-hidden="true">
+                    <b></b><b></b><b></b>
+                    <span>main.py</span>
+                </div>
+
+                <textarea
+                    id="codeInput"
+                    spellcheck="false"
+                    placeholder="Enter your Python code here...
+
+Example:
+
+numbers = [10, 20, 30]
+total = sum(numbers)
+average = total / len(numbers)
+
+print(average)"
+                ></textarea>
+
+            </div>
+
+
+            <div class="action-buttons">
+
+                <button id="explainBtn" class="primary-btn">
+                    Explain Code
+                </button>
+
+                <button id="simulateBtn" class="secondary-btn">
+                    ▶ Simulate
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <!-- EXPLANATION -->
+
+        <section id="explanationSection" class="result-card hidden">
+
+            <div class="result-heading">
+
+                <h2>Line-by-Line Explanation</h2>
+
+                <span class="badge">
+                    Python
+                </span>
+
+            </div>
+
+            <div id="explanationContainer"></div>
+
+        </section>
+
+
+        <!-- SIMULATION -->
+
+        <section id="simulationSection" class="result-card hidden">
+
+            <div class="result-heading">
+
+                <h2>Code Simulation</h2>
+
+                <span class="badge simulation-badge">
+                    Step by Step
+                </span>
+
+            </div>
+
+
+            <div class="simulation-layout">
+
+                <div class="simulation-code">
+
+                    <h3>Execution</h3>
+
+                    <div id="simulationCode"></div>
+
+                </div>
+
+
+                <div class="variables-panel">
+
+                    <h3>Variables</h3>
+
+                    <div id="variablesContainer">
+                        <p class="empty-text">
+                            Run the simulation to see variables.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="simulation-controls">
+
+                <button id="previousStep">
+                    ← Previous
+                </button>
+
+                <span id="stepCounter">
+                    Step 0 / 0
+                </span>
+
+                <button id="nextStep">
+                    Next →
+                </button>
+
+            </div>
+
+        </section>
+
+
+        <div id="errorMessage" class="error-message hidden"></div>
+
+    </main>
+
+
+    <script src="{{ url_for('static', filename='learn.js') }}"></script>
+
+</body>
+
+</html>

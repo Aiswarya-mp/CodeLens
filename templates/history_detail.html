@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+    <title>Review | CodeLens</title>
+
+    <meta name="color-scheme" content="light">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           1. PALETTE  (same as the Dashboard and History pages)
+        ========================================================= */
+        :root {
+            --brume:  #C2F2E4;
+            --menthe: #35C8B4;
+            --limon:  #EDF7BE;
+            --verv:   #A4CF4A;
+            --lime:   #D6FB00;
+            --deep:   #00545F;
+
+            --brume-l: #E4F9F3;
+            --limon-l: #F6FBD8;
+            --verv-l:  #E9F4CF;
+            --pale:    #ECFFB6;
+
+            --ink:   #06262B;
+            --mut:   #4C6A6E;
+            --line:  #DDEAE3;
+
+            --dg:    #0A3B2A;
+            --green: #3DCB4E;
+
+            --disp:  'Bricolage Grotesque', system-ui, -apple-system, 'Segoe UI', sans-serif;
+            --serif: 'Instrument Serif', Georgia, serif;
+            --mono:  'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+        }
+
+
+        /* =========================================================
+           2. BASE + BACKGROUND
+        ========================================================= */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font: 400 17px/1.6 var(--disp);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+            background:
+                radial-gradient(700px 480px at 92% 0%, rgba(214, 251, 0, .26), transparent 70%),
+                radial-gradient(640px 520px at 0% 100%, rgba(79, 163, 166, .16), transparent 70%),
+                #fff;
+            background-attachment: fixed;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        button {
+            font: inherit;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--deep);
+            outline-offset: 3px;
+            border-radius: 12px;
+        }
+
+        em {
+            font-family: var(--serif);
+            font-style: italic;
+            font-weight: 400;
+            letter-spacing: -.01em;
+        }
+
+
+        /* =========================================================
+           3. HEADER  (same pill bar as the History page)
+        ========================================================= */
+        .header {
+            position: relative;
+            z-index: 5;
+            width: min(1000px, calc(100% - 28px));
+            margin: 14px auto 0;
+            padding: 8px 8px 8px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: rgba(255, 255, 255, .94);
+            border: 2px solid var(--deep);
+            border-radius: 999px;
+            box-shadow: 0 12px 30px -14px rgba(0, 84, 95, .4);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -.03em;
+            color: var(--dg);
+            white-space: nowrap;
+        }
+
+        .logo i {
+            font: 700 16px var(--mono);
+            font-style: normal;
+            color: var(--green);
+            margin: 0 1px;
+        }
+
+        .back {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 20px;
+            border-radius: 999px;
+            background: var(--deep);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            box-shadow: 0 10px 24px -10px rgba(0, 84, 95, .7);
+            transition: box-shadow .3s, transform .2s;
+        }
+
+        .back span {
+            display: inline-block;
+            transition: transform .3s;
+        }
+
+        .back:hover {
+            box-shadow: 0 14px 30px -8px rgba(0, 84, 95, .8);
+        }
+
+        .back:hover span {
+            transform: translateX(-4px);
+        }
+
+
+        /* =========================================================
+           4. PAGE CONTENT + TITLE
+        ========================================================= */
+        .container {
+            width: 92%;
+            max-width: 1000px;
+            margin: clamp(36px, 7vh, 64px) auto 80px;
+        }
+
+        .container > * {
+            animation: up .7s cubic-bezier(.2, .8, .2, 1) both;
+        }
+
+        .container > .top     { animation-delay: .05s; }
+        .container > .section { animation-delay: .12s; }
+
+        @keyframes up {
+            from { opacity: 0; transform: translateY(14px); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(36px, 5.4vw, 54px);
+            line-height: 1;
+            letter-spacing: -.05em;
+            font-weight: 600;
+        }
+
+        h1 em {
+            font-size: 1.06em;
+            color: var(--deep);
+            padding: 0 .08em;
+            background: linear-gradient(transparent 62%, rgba(214, 251, 0, .75) 62%, rgba(214, 251, 0, .75) 92%, transparent 92%);
+        }
+
+        .date {
+            margin-top: 12px;
+            font: 500 13px var(--mono);
+            color: var(--mut);
+        }
+
+        .score-card {
+            flex: none;
+            min-width: 128px;
+            padding: 16px 28px;
+            text-align: center;
+            background: var(--pale);
+            border: 1.5px solid #D5EC8A;
+            border-radius: 24px;
+            box-shadow: 0 18px 36px -30px rgba(0, 84, 95, .55);
+        }
+
+        .score-card strong {
+            display: block;
+            font-size: 44px;
+            line-height: 1.05;
+            letter-spacing: -.05em;
+            font-weight: 600;
+            color: var(--deep);
+        }
+
+        .score-card span {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--mut);
+        }
+
+
+        /* =========================================================
+           5. SECTIONS + HEADINGS
+        ========================================================= */
+        .section {
+            margin-top: clamp(28px, 5vh, 40px);
+        }
+
+        .section h2 {
+            margin: 0 0 14px;
+            font-size: 13.5px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--mut);
+        }
+
+
+        /* =========================================================
+           6. CODE BOXES
+        ========================================================= */
+        .code-box {
+            background: #0B2A30;
+            color: #EAF8F6;
+            border-radius: 22px;
+            padding: 24px 26px;
+            overflow-x: auto;
+            border: 1.5px solid #12414A;
+            box-shadow: 0 24px 44px -30px rgba(0, 84, 95, .7);
+        }
+
+        pre {
+            margin: 0;
+            font-family: var(--mono);
+            font-size: 14px;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+
+        /* =========================================================
+           7. ISSUES
+        ========================================================= */
+        .issue {
+            background: #fff;
+            border: 1.5px solid var(--line);
+            border-radius: 22px;
+            padding: 24px 26px;
+            margin-bottom: 14px;
+            box-shadow: 0 18px 36px -34px rgba(0, 84, 95, .55);
+            transition: transform .25s, border-color .25s, box-shadow .25s;
+        }
+
+        .issue:hover {
+            transform: translateY(-3px);
+            border-color: var(--deep);
+            box-shadow: 0 24px 44px -30px rgba(0, 84, 95, .55);
+        }
+
+        .issue-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .category-pill {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: var(--brume);
+            box-shadow: inset 0 0 0 1.5px #9FE3D2;
+            color: var(--deep);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .line {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--limon-l);
+            box-shadow: inset 0 0 0 1.5px #E1EC9D;
+            font: 500 13px var(--mono);
+            color: var(--mut);
+        }
+
+        .issue h3 {
+            margin: 16px 0 6px;
+            font-size: 21px;
+            line-height: 1.25;
+            letter-spacing: -.03em;
+            font-weight: 700;
+        }
+
+        .label {
+            margin-top: 16px;
+            font: 700 11.5px var(--mono);
+            letter-spacing: .14em;
+            color: var(--deep);
+        }
+
+        .issue p {
+            margin: 4px 0 0;
+            font-size: 16px;
+            line-height: 1.6;
+            color: var(--mut);
+        }
+
+        .example {
+            margin-top: 6px;
+            padding: 16px 18px;
+            background: var(--brume-l);
+            border: 1.5px solid #B5EADB;
+            border-radius: 16px;
+            overflow-x: auto;
+            color: var(--ink);
+        }
+
+        .example pre {
+            font-size: 13.5px;
+        }
+
+
+        /* =========================================================
+           8. SUGGESTED IMPROVED VERSION
+        ========================================================= */
+        .improved-section {
+            margin-top: clamp(32px, 6vh, 48px);
+        }
+
+        .show-improved-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            padding: 18px 24px;
+            border: 0;
+            border-radius: 999px;
+            background: var(--deep);
+            color: #fff;
+            font: 700 16px var(--disp);
+            text-align: left;
+            cursor: pointer;
+            box-shadow: 0 12px 24px -14px rgba(0, 84, 95, .7);
+            transition: transform .2s, box-shadow .3s;
+        }
+
+        .show-improved-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 32px -12px rgba(0, 84, 95, .9);
+        }
+
+        .show-improved-btn:active {
+            transform: scale(.99);
+        }
+
+        .improved-content {
+            margin-top: 26px;
+        }
+
+        .improved-content h2 {
+            margin: 0 0 6px;
+            font-size: 13.5px;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+            color: var(--mut);
+        }
+
+        .improved-description {
+            margin: 0 0 18px;
+            color: var(--mut);
+            line-height: 1.6;
+        }
+
+        .improved-code {
+            border: 2px solid var(--menthe);
+        }
+
+        .improvement-note {
+            margin-top: 16px;
+            padding: 20px 24px;
+            background: var(--limon-l);
+            border: 1.5px solid #E1EC9D;
+            border-radius: 22px;
+            color: var(--mut);
+            line-height: 1.6;
+        }
+
+        .improvement-note strong {
+            color: var(--deep);
+        }
+
+        .improvement-note p {
+            margin: 6px 0 0;
+        }
+
+
+        /* =========================================================
+           9. RESPONSIVE
+        ========================================================= */
+        @media (max-width: 650px) {
+            .header {
+                padding-left: 18px;
+            }
+
+            .top {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .score-card {
+                padding: 12px 24px;
+            }
+
+            .code-box {
+                padding: 18px;
+            }
+
+            .issue {
+                padding: 20px 18px;
+            }
+
+            .show-improved-btn {
+                border-radius: 24px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation: none !important;
+                transition: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="header">
+    <div class="logo">
+        C<i>&lt;&gt;</i>deLens
+    </div>
+
+    <a href="/history" class="back">
+        <span>←</span> Back to Review History
+    </a>
+</header>
+
+<main class="container">
+
+    <div class="top">
+
+        <div>
+            <h1>
+                Review <em>#{{ submission.version_number }}</em>
+            </h1>
+
+            <div class="date">
+                {{ submission.created_at.strftime("%d %b %Y, %I:%M %p") }}
+            </div>
+        </div>
+
+        <div class="score-card">
+            <strong>{{ submission.score }}</strong>
+            <span>/100</span>
+        </div>
+
+    </div>
+
+
+    <!-- CODE -->
+
+    <section class="section">
+
+        <h2>Submitted Code</h2>
+
+        <div class="code-box">
+            <pre>{{ submission.code }}</pre>
+        </div>
+
+    </section>
+
+    
+
+    <!-- ISSUES -->
+
+    <section class="section">
+
+        <h2>
+            Issues Found
+            {% if issues %}
+                ({{ issues|length }})
+            {% endif %}
+        </h2>
+
+        {% if issues %}
+
+            {% for issue in issues %}
+
+            <article class="issue">
+
+                <div class="issue-top">
+
+                    <span class="category-pill">
+                        {{ issue.category }}
+                    </span>
+
+                    <span class="line">
+                        Line {{ issue.line_number }}
+                    </span>
+
+                </div>
+
+                <h3>
+                    {{ issue.title }}
+                </h3>
+
+                <div class="label">
+                    WHAT
+                </div>
+
+                <p>
+                    {{ issue.message }}
+                </p>
+
+                <div class="label">
+                    WHY
+                </div>
+
+                <p>
+                    {{ issue.why }}
+                </p>
+
+                <div class="label">
+                    HOW
+                </div>
+
+                <p>
+                    {{ issue.how }}
+                </p>
+
+                {% if issue.example %}
+
+                <div class="label">
+                    EXAMPLE
+                </div>
+
+                <div class="example">
+                    <pre>{{ issue.example }}</pre>
+                </div>
+
+                {% endif %}
+
+            </article>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="issue">
+                <h3>No issues found 🎉</h3>
+                <p>
+                    This submission had no detected problems.
+                </p>
+            </div>
+
+        {% endif %}
+
+    </section>
+
+   <!-- SUGGESTED IMPROVED VERSION -->
+
+    <section class="section improved-section">
+
+        <button
+            type="button"
+            class="show-improved-btn"
+            onclick="toggleImprovedVersion()"
+            id="improvedToggle"
+        >
+            ✨ Show Suggested Improved Version
+        </button>
+
+        <div
+            id="improvedVersion"
+            class="improved-content"
+            style="display: none;"
+        >
+
+            <h2>✨ Suggested Improved Version</h2>
+
+            <p class="improved-description">
+                A cleaner version of your code that addresses the
+                detected issues while keeping the original purpose.
+            </p>
+
+            <div class="code-box improved-code">
+                <pre>{{ suggested_code }}</pre>
+            </div>
+
+            <div class="improvement-note">
+
+                <strong>💡 Learn from the changes</strong>
+
+                <p>
+                    CodeLens suggests this version to help you understand
+                    how the detected problems can be improved. Review the
+                    changes and analyze the code again to see how your score
+                    changes.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+</main>
+<script>
+function toggleImprovedVersion() {
+
+    const content = document.getElementById("improvedVersion");
+    const button = document.getElementById("improvedToggle");
+
+    if (content.style.display === "none") {
+
+        content.style.display = "block";
+
+        button.textContent =
+            "✨ Hide Suggested Improved Version";
+
+    } else {
+
+        content.style.display = "none";
+
+        button.textContent =
+            "✨ Show Suggested Improved Version";
+    }
+}
+</script>
+
+</body>
+</html>
