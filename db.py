@@ -1,14 +1,10 @@
-from mysql import connector
-from dotenv import load_dotenv
-import os
+import mysql.connector
 
-load_dotenv()
-
-connection = connector.connect(
-    host=os.getenv("MYSQL_HOST"),
-    user=os.getenv("MYSQL_USER"),
-    password=os.getenv("MYSQL_PASSWORD"),
-    database=os.getenv("MYSQL_DATABASE")
+connection = mysql.connector.connect(
+    host="localhost",
+    user="codelens_user",
+    password="codelens_pass",
+    database="codelens"
 )
 
 print("Database connected successfully!")
